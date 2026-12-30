@@ -84,6 +84,7 @@ nav.tabs a[aria-current=page]{color:#fff;box-shadow:inset 0 3px 0 var(--acc)}
 .steps button[aria-current=true]{background:var(--navy);border-color:var(--navy);color:#fff}
 .conseil{background:light-dark(#eaf3fc,#13304f);border-radius:10px;padding:10px 12px;margin:10px 0}
 .src{font-size:13px;padding-inline-start:18px;margin:6px 0}.src a{color:inherit}
+svg.trace.carte{height:230px}svg.trace text{font-family:inherit}svg.trace .nf{paint-order:stroke;stroke:#fff;stroke-width:3.5px;stroke-linejoin:round;fill:#12263f;font-weight:600}svg.trace .nm{fill:#1d4f86;font-style:italic;letter-spacing:.05em}
 body.ouv .inst,body.ouv svg.trace,body.mouil .inst,body.mouil svg.trace{display:none}
 .ask{position:fixed;left:0;right:0;bottom:calc(56px + env(safe-area-inset-bottom));z-index:6;padding:8px 10px;background:light-dark(rgba(244,246,249,.96),rgba(8,17,31,.96));border-top:1px solid var(--line)}
 .ask form{display:flex;gap:8px;max-width:1100px;margin:auto;align-items:flex-end}
@@ -590,22 +591,60 @@ const trk=()=>(trace?.pts||[]).map(([h,lat,lon,sog])=>({heure:h,lat,lon,sog}));
 function milles(){const t=trk(),p=t.length>1?t:releves.filter(r=>r.lat!=null&&r.lon!=null);let d=0;
  for(let i=1;i<p.length;i++)d+=dist(p[i-1],p[i]);return p.length>1?d.toFixed(1):null}
 const vcol=v=>v==null?'#9fb4cc':`hsl(${Math.round(120*(1-Math.min(1,Math.max(0,(v-2.5)/7.5))))} 85% 50%)`;
-function renderTrace(){const svg=$('trace'),W=svg.clientWidth||360,H=140;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
- const lr=releves.filter(r=>r.lat!=null&&r.lon!=null),t=trk(),ph=(dayDoc?.photos||[]).filter(p=>p.lat!=null);
- const all=[...t,...lr,...ph];
- if(all.length<2){svg.innerHTML=`<text x="${W/2}" y="${H/2}" fill="#a9c1df" font-size="14" text-anchor="middle">La trace apparaît dès deux relevés ou l'import du VDR</text>`;return}
- const cl=Math.cos(all[0].lat*Math.PI/180),xs=all.map(p=>p.lon*cl),ys=all.map(p=>p.lat);
- const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),m=26;
- const sc=Math.min((W-2*m)/((x1-x0)||1e-3),(H-2*m)/((y1-y0)||1e-3));
- const ox=(W-(x1-x0)*sc)/2,oy=(H-(y1-y0)*sc)/2,P=p=>[ox+(p.lon*cl-x0)*sc,H-oy-(p.lat-y0)*sc],f=n=>n.toFixed(1);
- const col={V:'#4fb0ff',M:'#c9a2ff',VM:'#8fb3ff'};let s='';
- if(t.length>1){const q=t.map(P);for(let i=1;i<q.length;i++)s+=`<line x1="${f(q[i-1][0])}" y1="${f(q[i-1][1])}" x2="${f(q[i][0])}" y2="${f(q[i][1])}" stroke="${vcol(t[i].sog)}" stroke-width="3" stroke-linecap="round"/>`}
- else{const rp=lr.map(P);for(let i=1;i<rp.length;i++)s+=`<line x1="${rp[i-1][0]}" y1="${rp[i-1][1]}" x2="${rp[i][0]}" y2="${rp[i][1]}" stroke="${col[lr[i-1].mode]||'#9fb4cc'}" stroke-width="3" stroke-linecap="round"/>`}
- s+=lr.map(P).map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r="3.5" fill="#fff"/>`).join('');
- s+=ph.map(P).map(q=>`<rect x="${q[0]-5}" y="${q[1]-5}" width="10" height="10" rx="2" fill="#ffd166"/>`).join('');
- const seq=t.length>1?t:lr,a=seq[0],b=seq.at(-1),A=P(a),B=P(b);
- s+=`<circle cx="${B[0]}" cy="${B[1]}" r="6" fill="#f26a1b"/><text x="${A[0]+8}" y="${A[1]-8}" fill="#cfe0f3" font-size="12">${esc(a.heure)}</text><text x="${B[0]+9}" y="${B[1]+4}" fill="#fff" font-size="13" font-weight="600">${esc(b.heure)}</text>`;
- svg.innerHTML=s}
+/* ---------- carte sous la trace : EMODnet Bathymetry (mouillages/fond-*.jpg), trait de côte OpenStreetMap de feux-cote.js ----------
+   Tout est en mètres Mercator. fond-vue.jpg = carte entière ; fond-<colonne>-<ligne>.jpg = 6 x 6 carreaux deux fois plus fins que la carte à nu. */
+const FD={x0:222638.98,x1:1157722.7,y0:4671660.36,y1:5566588.42,n:6},MX=l=>6378137*l*Math.PI/180,MY=a=>6378137*Math.log(Math.tan(Math.PI/4+a*Math.PI/360));
+/* nom, longitude, latitude, 1 = nom vu seulement de près ; ordre = priorité si deux noms se touchent */
+const FD_VILLES=[['Marseille',5.365,43.295],['Toulon',5.93,43.115],['Nice',7.285,43.695],['Ajaccio',8.74,41.92],['Bastia',9.452,42.7],['Barcelone',2.18,41.378],['Gênes',8.92,44.405],['Cagliari',9.11,39.21],['Sète',3.7,43.4],['Port-Vendres',3.112,42.518],['Saint-Tropez',6.638,43.272],['Calvi',8.76,42.567],['Bonifacio',9.157,41.388],['Olbia',9.51,40.92],['Alghero',8.311,40.563],['Palma',2.63,39.565],['Mahón',4.27,39.89],['Fornells',4.132,40.055],['Livourne',10.3,43.55],
+['Cassis',5.537,43.213,1],['La Ciotat',5.608,43.175,1],['Frioul',5.308,43.28,1],['Carry-le-Rouet',5.153,43.331,1],['Planier',5.23,43.199,1],['Riou',5.385,43.176,1],['Callelongue',5.353,43.212,1],['Bandol',5.753,43.134,1],['Sanary',5.801,43.117,1],['Martigues',5.05,43.405,1],['Porquerolles',6.203,43.003,1],['Port-Cros',6.382,43.009,1],['Hyères',6.158,43.083,1],['Le Lavandou',6.369,43.137,1],['Cavalaire',6.537,43.173,1],['Saint-Raphaël',6.766,43.423,1],['Cannes',7.015,43.549,1],['Antibes',7.127,43.587,1],['Monaco',7.424,43.734,1],['Menton',7.51,43.775,1],['Sanremo',7.78,43.815,1],['Port-Camargue',4.13,43.517,1],['Cap d\u2019Agde',3.51,43.28,1],['Gruissan',3.11,43.105,1],['Port-la-Nouvelle',3.06,43.015,1],['Cap Creus',3.32,42.32,1],['Palamós',3.12,41.846,1],['L\u2019Île-Rousse',8.938,42.638,1],['Saint-Florent',9.298,42.682,1],['Macinaggio',9.453,42.962,1],['Porto-Vecchio',9.288,41.59,1],['Propriano',8.9,41.677,1],['Girolata',8.613,42.349,1],['Solenzara',9.4,41.857,1],['Ciutadella',3.83,39.997,1],['Santa Teresa',9.195,41.241,1],['La Maddalena',9.408,41.213,1],['Porto Cervo',9.537,41.136,1],['Stintino',8.226,40.937,1],['Porto Torres',8.4,40.84,1],['Bosa',8.49,40.29,1],['Oristano',8.55,39.87,1],['Carloforte',8.31,39.145,1],['Villasimius',9.5,39.12,1],['Arbatax',9.7,39.94,1],['Capraia',9.845,43.05,1],['Portoferraio',10.33,42.81,1]];
+const FD_MERS=[['Méditerranée',6,41.3],['Golfe du Lion',4,42.85],['Mer Ligure',8.3,43.5],['Corse',9.1,42.15],['Sardaigne',9.03,40.1],['Minorque',4.05,40.27],['Mer Tyrrhénienne',9.85,41.75]];
+const fdUrl=new Map();let fdCote=null,fdCache={};
+function fdImage(n){const u=fdUrl.get(n);if(u)return typeof u==='string'?u:null;
+ fdUrl.set(n,mouUrl(n).then(x=>{fdUrl.set(n,x);fdRe()}).catch(e=>{console.warn('fond',e);setTimeout(()=>fdUrl.delete(n),30000)}));return null}
+let fdT=0;const fdRe=()=>{clearTimeout(fdT);fdT=setTimeout(()=>{fdCache={};renderTrace()},60)};
+addEventListener('online',()=>{for(const[k,v]of fdUrl)if(typeof v!=='string')fdUrl.delete(k);fdRe()});addEventListener('load',()=>fdRe());
+/* vue : cx, cy au centre, e = pixels par mètre */
+function fdDessin(W,H,cx,cy,e){const cle=[W,H,cx,cy,e].map(v=>+v.toPrecision(9)).join();if(fdCache.cle===cle)return fdCache;
+ const px=x=>W/2+(x-cx)*e,py=y=>H/2-(y-cy)*e,f=n=>n.toFixed(1),x0=cx-W/2/e,x1=cx+W/2/e,y0=cy-H/2/e,y1=cy+H/2/e;let s='';
+ const img=(n,a,b,c,d)=>{const u=fdImage(n);return u?`<image href="${esc(u)}" x="${f(px(a))}" y="${f(py(d))}" width="${f((b-a)*e+.6)}" height="${f((d-c)*e+.6)}" preserveAspectRatio="none"/>`:''};
+ s+=img('fond-vue.jpg',FD.x0,FD.x1,FD.y0,FD.y1);
+ if(e*120>.35){const dx=(FD.x1-FD.x0)/FD.n,dy=(FD.y1-FD.y0)/FD.n;
+  for(let i=0;i<FD.n;i++)for(let j=0;j<FD.n;j++){const a=FD.x0+i*dx,d=FD.y1-j*dy;if(a<x1&&a+dx>x0&&d-dy<y1&&d>y0)s+=img(`fond-${i}-${j}.jpg`,a,a+dx,d-dy,d)}
+  if(!fdCote&&window.JDB_FEUX_COTE)fdCote=window.JDB_FEUX_COTE.flat().map(g=>{let x=0,y=0;const p=[];for(let i=0;i<g.length;i+=2){x+=g[i];y+=g[i+1];p.push([MX(x/1e5),MY(y/1e5)])}return p});
+  let d='';for(const g of fdCote||[]){let on=false;/* seulement les segments proches de la vue */
+   for(let i=1;i<g.length;i++){const a=g[i-1],b=g[i];if(Math.max(a[0],b[0])<x0||Math.min(a[0],b[0])>x1||Math.max(a[1],b[1])<y0||Math.min(a[1],b[1])>y1){on=false;continue}
+    d+=(on?'':`M${f(px(a[0]))} ${f(py(a[1]))}`)+`L${f(px(b[0]))} ${f(py(b[1]))}`;on=true}}
+  if(d)s+=`<path d="${d}" fill="none" stroke="#5d4a2f" stroke-width="1" stroke-linejoin="round"/>`}
+ const pres=H/e<260000,noms=[];
+ for(const[n,l,a]of FD_MERS){const x=px(MX(l)),y=py(MY(a));if(x>45&&x<W-45&&y>14&&y<H-14)noms.push({mer:1,n,x,y,w:n.length*7.4})}
+ for(const[n,l,a,z]of FD_VILLES){const x=px(MX(l)),y=py(MY(a));if((!z||pres)&&x>4&&x<W-4&&y>8&&y<H-8)noms.push({n,x,y,w:n.length*6.6+8})}
+ return fdCache={cle,s,noms}}
+/* pose les noms sans couvrir la trace (points donnés) ni un autre nom */
+function fdNoms(noms,W,H,pts){const pris=[[W-190,H-15,W,H]],libre=b=>b[0]>=2&&b[2]<=W-2&&b[1]>=2&&b[3]<=H-2&&!pris.some(p=>b[0]<p[2]&&b[2]>p[0]&&b[1]<p[3]&&b[3]>p[1])&&!pts.some(p=>p[0]>b[0]-3&&p[0]<b[2]+3&&p[1]>b[1]-3&&p[1]<b[3]+3);let s='';
+ for(const o of[...noms].sort((a,b)=>(a.mer||0)-(b.mer||0))){const{n,x,y,w}=o,l=o.mer?[[x-w/2,'middle',x]]:[[x+7,'start',x+7],[x-7-w,'end',x-7]];let c=null;
+  for(const[g,an,tx]of l){const b=[g,y-8,g+w,y+8];if(libre(b)){c={b,an,tx,ty:y+4};break}}
+  if(!c&&!o.mer)for(const k of[-1,1]){const b=[x-w/2,y+k*14-7,x+w/2,y+k*14+7];if(libre(b)){c={b,an:'middle',tx:x,ty:y+k*14+4};break}}
+  if(!c)continue;pris.push(c.b);s+=(o.mer?'':`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3" fill="#c8341f" stroke="#fff" stroke-width="1.2"/>`)+`<text class="nf${o.mer?' nm':''}" x="${c.tx.toFixed(1)}" y="${c.ty.toFixed(1)}" font-size="${o.mer?14:12}" text-anchor="${c.an}">${esc(n)}</text>`}
+ return s}
+const FD_SRC=(W,H)=>`<text class="nf" x="${W-6}" y="${H-5}" font-size="9" text-anchor="end" style="font-weight:400;stroke-width:2.5px">EMODnet, OpenStreetMap · pas pour naviguer</text>`;
+function renderTrace(){const svg=$('trace'),lr=releves.filter(r=>r.lat!=null&&r.lon!=null),t=trk(),ph=(dayDoc?.photos||[]).filter(p=>p.lat!=null);
+ const all=[...t,...lr,...ph],plein=all.length>1;svg.classList.toggle('carte',plein);const W=svg.clientWidth||360,H=plein?230:140;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ if(!plein){const v=fdDessin(W,H,(FD.x0+FD.x1)/2,MY(42.6),Math.max(W/(FD.x1-FD.x0),H/(FD.y1-FD.y0)));
+  svg.innerHTML=v.s+`<rect x="${W/2-172}" y="${H/2-16}" width="344" height="30" rx="8" fill="#0e2f55" fill-opacity=".85"/><text x="${W/2}" y="${H/2+4}" fill="#fff" font-size="13" text-anchor="middle">La trace apparaît dès deux relevés ou l'import du VDR</text>`+FD_SRC(W,H);return}
+ const xs=all.map(p=>MX(p.lon)),ys=all.map(p=>MY(p.lat));
+ const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),m=30,cx=(x0+x1)/2,cy=(y0+y1)/2;
+ /* au plus près : 5 milles de haut, pour garder la côte et des noms autour */
+ const sc=Math.min((W-2*m)/((x1-x0)||1),(H-2*m)/((y1-y0)||1),H/(5*1852/Math.cos(all[0].lat*Math.PI/180)));
+ const P=p=>[W/2+(MX(p.lon)-cx)*sc,H/2-(MY(p.lat)-cy)*sc],f=n=>n.toFixed(1),v=fdDessin(W,H,cx,cy,sc);
+ const col={V:'#0b63c4',M:'#7a35c9',VM:'#3557b8'};let s='';const q=(t.length>1?t:lr).map(P);
+ if(q.length>1)s+=`<polyline points="${q.map(a=>f(a[0])+','+f(a[1])).join(' ')}" fill="none" stroke="#0b1f3a" stroke-opacity=".75" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+ for(let i=1;i<q.length;i++)s+=`<line x1="${f(q[i-1][0])}" y1="${f(q[i-1][1])}" x2="${f(q[i][0])}" y2="${f(q[i][1])}" stroke="${t.length>1?vcol(t[i].sog):col[lr[i-1].mode]||'#fff'}" stroke-width="3" stroke-linecap="round"/>`;
+ s+=lr.map(P).map(q=>`<circle cx="${f(q[0])}" cy="${f(q[1])}" r="3.5" fill="#fff" stroke="#0b1f3a"/>`).join('');
+ s+=ph.map(P).map(q=>`<rect x="${f(q[0]-5)}" y="${f(q[1]-5)}" width="10" height="10" rx="2" fill="#ffd166" stroke="#0b1f3a"/>`).join('');
+ const seq=t.length>1?t:lr.length?lr:ph,a=seq[0],b=seq.at(-1),A=P(a),B=P(b),et=(q,h,z)=>{const d=q[0]>W-50;return`<text class="nf" x="${f(q[0]+(d?-9:9))}" y="${f(q[1]+z)}" font-size="13" text-anchor="${d?'end':'start'}">${esc(h)}</text>`};
+ s+=`<circle cx="${f(B[0])}" cy="${f(B[1])}" r="6" fill="#f26a1b" stroke="#fff" stroke-width="1.5"/>`+et(A,a.heure,-8)+et(B,b.heure,B[1]>A[1]||Math.abs(B[1]-A[1])>24?16:-22);
+ const garde=[...q,...all.map(P)];for(const[z,d]of[[A,-12],[B,12]])for(let k=0;k<5;k++)garde.push([z[0]+(z[0]>W-50?-1:1)*(9+k*8),z[1]+d]);
+ svg.innerHTML=v.s+fdNoms(v.noms,W,H,garde)+s+FD_SRC(W,H)}
 const LIB_ACT={quart:'Quart',moteur_on:'Moteur ON',moteur_off:'Moteur OFF',voiles:'Voiles hissées',ris:'Ris',mouillage:'Mouillage',amarre:'Amarré',polaire_debut:'Début bien réglé',polaire_fin:'Fin bien réglé'};
 function tagsDe(e){const t=[...actsDe(e).filter(a=>a!=='voilure').map(a=>LIB_ACT[a]||a),e.voilure?libV(e.voilure):'',e.vent_kn!=null||e.vent_dir?`Vent ${e.vent_dir||''} ${e.vent_kn!=null?e.vent_kn+' nd':''}`:''].filter(Boolean);e._cl=t.length>0;return t.length?`<div class="tags">${t.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}
 function remplir(sel,l,v){const el=$(sel);if(el===document.activeElement)return;const h='<option value="">—</option>'+l.map(x=>`<option>${esc(x)}</option>`).join('');if(el._h!==h){el.innerHTML=h;el._h=h}el.value=v||''}
