@@ -84,7 +84,7 @@ nav.tabs a[aria-current=page]{color:#fff;box-shadow:inset 0 3px 0 var(--acc)}
 .steps button[aria-current=true]{background:var(--navy);border-color:var(--navy);color:#fff}
 .conseil{background:light-dark(#eaf3fc,#13304f);border-radius:10px;padding:10px 12px;margin:10px 0}
 .src{font-size:13px;padding-inline-start:18px;margin:6px 0}.src a{color:inherit}
-svg.trace.carte{height:230px}svg.trace text{font-family:inherit}svg.trace .nf{paint-order:stroke;stroke:#fff;stroke-width:3.5px;stroke-linejoin:round;fill:#12263f;font-weight:600}svg.trace .nm{fill:#1d4f86;font-style:italic;letter-spacing:.05em}
+svg.trace.carte{height:230px}#pa-sel[hidden]{display:none}#pa-carte{display:block;width:100%;height:min(62vh,520px);background:#0e2f55;border-radius:14px}.pa-leg{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:13px;color:var(--mute);margin:6px 2px}.pa-leg i{width:90px;height:8px;border-radius:4px;background:linear-gradient(90deg,hsl(120 85% 50%),hsl(60 85% 50%),hsl(0 85% 50%))}.pa-k{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:10px;margin:12px 0}.pa-k div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}.pa-k b{display:block;font-size:24px;line-height:1.2}.pa-k span{font-size:13px;color:var(--mute)}#pa-tab th:first-child{text-align:start}#pa-tab tr[aria-current=true]{background:color-mix(in srgb,var(--acc) 14%,transparent)}#pa-tab button{min-height:44px;background:none;border:0;color:inherit;font:inherit;font-weight:600;text-decoration:underline;padding:0;cursor:pointer}svg.trace text,#pa-carte text{font-family:inherit}:is(svg.trace,#pa-carte) .nf{paint-order:stroke;stroke:#fff;stroke-width:3.5px;stroke-linejoin:round;fill:#12263f;font-weight:600}:is(svg.trace,#pa-carte) .nm{fill:#1d4f86;font-style:italic;letter-spacing:.05em}
 body.ouv .inst,body.ouv svg.trace,body.mouil .inst,body.mouil svg.trace{display:none}
 .ask{position:fixed;left:0;right:0;bottom:calc(56px + env(safe-area-inset-bottom));z-index:6;padding:8px 10px;background:light-dark(rgba(244,246,249,.96),rgba(8,17,31,.96));border-top:1px solid var(--line)}
 .ask form{display:flex;gap:8px;max-width:1100px;margin:auto;align-items:flex-end}
@@ -113,7 +113,7 @@ button.del{flex:none;width:40px;height:40px;border:1px solid var(--line);border-
 .pol{--s1:light-dark(#2a78d6,#3987e5)}.lg{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mute);justify-content:center}.lg i{display:inline-block;width:22px;height:0;border-top:2px solid light-dark(#2a78d6,#3987e5);vertical-align:middle;margin-inline-end:6px}.lg i.r{border-top:2px dashed var(--mute)}
 nav.tabs a{white-space:nowrap}.scroll{overflow-x:auto}table.mat{border-collapse:collapse;font-size:14px;width:100%;font-variant-numeric:tabular-nums}table.mat th,table.mat td{padding:5px 7px;border-bottom:1px solid var(--line);text-align:end;white-space:nowrap}table.mat th{color:var(--mute);font-weight:500}table.mat small{display:block;color:var(--mute);font-size:11px}
 .res{border-inline-start:4px solid var(--ok);padding:6px 12px;margin:10px 0}.res.non{border-color:var(--line);color:var(--mute)}
-body.verr #v-journal :is(.btn,.acts button,.ed,textarea,input,select,.seg button),body.verr #v-journee :is(.btn,.del,.box,textarea,input,select,.seg button),body.verr #v-checklists .box,body.verr #v-ouverture :is(.btn,.box,textarea,input,.seg button){opacity:.55}
+body.verr #v-journal :is(.btn:not(#va-noter),.acts button,.ed,.box,textarea,input,select,.seg button),body.verr #v-checklists .box,body.verr #v-ouverture :is(.btn,.box,textarea,input,.seg button){opacity:.55}
 body.sig #d-reset,body.verr #o-reprendre{display:none}
 @media(min-width:900px){.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}}
 @media(prefers-reduced-motion:no-preference){.box,.seg button{transition:background .15s}}
@@ -207,9 +207,45 @@ body.sig #d-reset,body.verr #o-reprendre{display:none}
  <section id="v-journal">
   <div class="card" id="sejour-c" hidden><b id="sejour-t"></b><p class="hint">Pas d'appareillage aujourd'hui : note simplement ce qui se passe à bord.</p>
    <div class="row"><button class="btn sec" type="button" id="sejour-b">Finalement, on appareille</button></div></div>
+  <div class="row" style="margin-top:12px"><button class="btn" type="button" id="va-noter">Aller à « Noter »</button></div>
   <div class="cols">
    <div>
+    <h2>La journée</h2>
     <div class="card">
+     <div class="g2">
+      <div><label for="d-skipper">Skipper</label><input id="d-skipper" data-k="skipper"></div>
+      <div><label for="d-equipage">Équipage (séparé par des virgules)</label><input id="d-equipage" data-k="equipage"></div>
+     </div>
+     <label for="d-programme" style="margin-top:10px">Programme de la journée</label>
+     <textarea id="d-programme" data-k="programme"></textarea>
+     <label for="d-meteo" style="margin-top:10px">Météo du départ</label>
+     <div class="pre mv" id="d-meteo-vue" hidden></div><button class="btn sec" type="button" id="d-meteo-cor" hidden>Corriger le texte</button>
+     <textarea id="d-meteo" data-k="meteo_texte" style="min-height:150px"></textarea>
+     <p class="hint" id="d-meteo-src"></p>
+    </div>
+    <div class="card" id="d-maj-c">
+     <h3>Météo reprise dans la journée</h3>
+     <p class="hint">Chaque reprise est un enregistrement de plus, horodaté : on garde ce que tu savais au moment de décider.</p>
+     <label for="d-motif">Pourquoi tu la reprends</label><input id="d-motif" placeholder="ex. Le vent forcit plus tôt que prévu">
+     <div class="row"><button class="btn sec" type="button" id="d-maj-btn">Reprendre la météo</button><button class="btn sec" type="button" data-rafr="d">Rafraîchir la météo</button></div><p class="hint" data-rafr-st aria-live="polite"></p>
+     <p class="hint" id="d-maj-st"></p>
+     <ol class="tl" id="d-maj"></ol>
+    </div>
+    <div class="card">
+     <h3>Vérifications moteur</h3>
+     <div class="g">
+      <div><label for="d-mdeb">Compteur début (h)</label><input id="d-mdeb" inputmode="decimal" data-k="moteur.compteur_debut"></div>
+      <div><label for="d-mfin">Compteur fin (h)</label><input id="d-mfin" inputmode="decimal" data-k="moteur.compteur_fin"></div>
+      <div><label for="d-volt0">Tension batterie (V)</label><input id="d-volt0" inputmode="decimal" data-k="moteur.tension_repos"></div>
+      <div><label for="d-volt">Tension batterie en recharge (V)</label><input id="d-volt" inputmode="decimal" data-k="moteur.tension_marche"></div>
+     </div>
+     <div><label for="d-voltc" style="margin-top:10px">Commentaire tension</label><input id="d-voltc" data-k="moteur.commentaire_tension"></div>
+    </div>
+    <div class="card"><h3>Vérifications du jour</h3><div class="g" id="vj"></div><ul class="ck" id="vjc" style="margin-top:10px"></ul></div>
+    <div class="card" id="anc-c" hidden><h3>Nouvelles déjà notées ce jour-là</h3><div class="pre" id="anc"></div></div>
+   </div>
+   <div>
+    <div class="card" id="noter">
      <h3>Noter</h3>
      <form id="fev">
       <textarea id="e-txt" placeholder="Ce qui se passe : manœuvre, voilure, vent, mer, VHF, rencontre…" style="min-height:70px" required></textarea>
@@ -221,22 +257,19 @@ body.sig #d-reset,body.verr #o-reprendre{display:none}
        <button type="button" data-act="ris">Prise de ris</button>
        <button type="button" data-act="mouillage">Au mouillage</button>
        <button type="button" data-act="amarre">Amarré</button>
-       <button type="button" class="bien" id="bien" aria-pressed="false">Bien réglé</button>
       </div>
       <div class="g" style="margin-top:12px">
        <div><label for="vo-gv">Grand-voile</label><select id="vo-gv"></select></div>
        <div><label for="vo-av">Voile d'avant</label><select id="vo-av"></select></div>
        <div style="align-self:end"><button class="btn sec" type="button" id="vo-b" style="width:100%">Noter la voilure</button></div>
       </div>
-      <p class="hint">« Bien réglé » marque une phase pour la polaire : touche-le quand le bateau est bien réglé, puis une seconde fois à la fin. Il lui faut la voilure. Dans une note, « moteur ON » ou « vent 15 nœuds, ris pris » est classé tout seul.</p>
+      <p class="hint">Le bouton « Bien réglé » est dans l'onglet Polaire. Dans une note, « moteur ON » ou « vent 15 nœuds, ris pris » est classé tout seul.</p>
       <p class="hint">L'heure est celle de l'envoi. La trace du PC ou le VDR ajoute à chaque note la position, le cap et la vitesse du bateau à cette heure-là.</p>
      </form>
     </div>
     <h2>Le journal du jour</h2>
     <div class="card"><ol class="tl" id="tl"></ol></div>
     <div class="card" id="photos-c" hidden><h3>Photos</h3><ol class="tl" id="photos"></ol></div>
-   </div>
-   <div>
     <div class="card">
      <h3>Trace du jour</h3>
      <p class="hint">Quand le PC du bord envoie ses données sur Google Drive, je les charge tout seul à l'ouverture de la page, puis toutes les 10 minutes. J'ajoute la trace, un relevé par heure en navigation (une ligne au départ et une à l'arrivée), et je place chaque note sur la route à son heure.</p>
@@ -282,67 +315,28 @@ body.sig #d-reset,body.verr #o-reprendre{display:none}
     </details>
    </div>
   </div>
- </section>
-
- <section id="v-journee" hidden>
-  <div class="cols">
-   <div>
-    <h2>La journée</h2>
-    <div class="card">
-     <div class="g2">
-      <div><label for="d-skipper">Skipper</label><input id="d-skipper" data-k="skipper"></div>
-      <div><label for="d-equipage">Équipage (séparé par des virgules)</label><input id="d-equipage" data-k="equipage"></div>
-     </div>
-     <label for="d-programme" style="margin-top:10px">Programme de la journée</label>
-     <textarea id="d-programme" data-k="programme"></textarea>
-     <label for="d-meteo" style="margin-top:10px">Météo du départ</label>
-     <div class="pre mv" id="d-meteo-vue" hidden></div><button class="btn sec" type="button" id="d-meteo-cor" hidden>Corriger le texte</button>
-     <textarea id="d-meteo" data-k="meteo_texte" style="min-height:150px"></textarea>
-     <p class="hint" id="d-meteo-src"></p>
-    </div>
-    <div class="card">
-     <h3>Météo reprise dans la journée</h3>
-     <p class="hint">Chaque reprise est un enregistrement de plus, horodaté : on garde ce que tu savais au moment de décider.</p>
-     <label for="d-motif">Pourquoi tu la reprends</label><input id="d-motif" placeholder="ex. Le vent forcit plus tôt que prévu">
-     <div class="row"><button class="btn sec" type="button" id="d-maj-btn">Reprendre la météo</button><button class="btn sec" type="button" data-rafr="d">Rafraîchir la météo</button></div><p class="hint" data-rafr-st aria-live="polite"></p>
-     <p class="hint" id="d-maj-st"></p>
-     <ol class="tl" id="d-maj"></ol>
-    </div>
-    <div class="card">
-     <h3>Moteur</h3>
-     <div class="g">
-      <div><label for="d-mdeb">Compteur début (h)</label><input id="d-mdeb" inputmode="decimal" data-k="moteur.compteur_debut"></div>
-      <div><label for="d-mfin">Compteur fin (h)</label><input id="d-mfin" inputmode="decimal" data-k="moteur.compteur_fin"></div>
-      <div><label for="d-volt0">Tension batterie (V)</label><input id="d-volt0" inputmode="decimal" data-k="moteur.tension_repos"></div>
-      <div><label for="d-volt">Tension batterie en recharge (V)</label><input id="d-volt" inputmode="decimal" data-k="moteur.tension_marche"></div>
-     </div>
-     <div><label for="d-voltc" style="margin-top:10px">Commentaire tension</label><input id="d-voltc" data-k="moteur.commentaire_tension"></div>
-    </div>
-   </div>
-   <div>
-    <h2>Vérifications du jour</h2>
-    <div class="card"><div class="g" id="vj"></div></div>
-    <h2>Nouvelles de la journée</h2>
-    <div class="card">
-     <p class="hint">Les notes de la journée sont dans l'onglet Journal.</p>
-     <label for="d-commentaire">Commentaire général</label><textarea id="d-commentaire" data-k="commentaire" style="min-height:90px"></textarea>
-     <h3 style="margin-top:14px">Ports</h3>
-     <ol class="tl" id="esc"></ol>
-     <form id="fesc" class="g" style="margin-top:8px">
-      <div style="grid-column:1/-1"><label for="es-nom">Port</label><input id="es-nom" required placeholder="ex. Port-Tudy"></div>
-      <div style="grid-column:1/-1"><button class="btn" style="width:100%">Ajouter et chercher les infos</button></div>
-     </form>
-     <p class="hint" id="es-st"></p>
-     <label for="d-securite" style="margin-top:10px">Sécurité (briefing, gilets, veille VHF)</label>
-     <textarea id="d-securite" data-k="securite"></textarea>
-     <ul class="ck" style="margin-top:10px"><li><button class="box" id="d-signe" aria-label="Journée signée"></button><span class="t"><span id="d-signe-t">Journée clôturée et signée par le skipper</span><small>Une fois signée, la journée est verrouillée. Toute correction reste possible, mais elle est gardée avec son motif, l'heure et l'ancienne valeur.</small></span></li></ul>
-    </div>
-    <div class="card" id="cor-c" hidden><h3>Corrections après signature</h3><ol class="tl" id="cor"></ol></div>
-   </div>
-  </div>
+  <div class="card"><ul class="ck"><li><button class="box" id="d-signe" aria-label="Navigation clôturée et signée par le skipper"></button><span class="t"><span id="d-signe-t">Navigation clôturée et signée par le skipper</span><small>La date et l'heure de la signature sont gardées. La journée est alors verrouillée. Toute correction reste possible, mais elle est gardée avec son motif, l'heure et l'ancienne valeur.</small></span></li></ul></div>
+  <div class="card" id="cor-c" hidden><h3>Corrections après signature</h3><ol class="tl" id="cor"></ol></div>
   <div class="row"><button class="btn sec" type="button" id="o-reprendre">Refaire l'ouverture de la journée</button><button class="btn sec" type="button" id="d-reset" style="color:var(--ko);border-color:var(--ko)">Remettre la journée à zéro</button></div>
   <p class="hint">La remise à zéro efface tout ce qui est noté pour la journée affichée (programme, météo, check-lists, notes, relevés, trace) et annule les vérifications cochées ce jour-là. La fiche du bateau, la liste à faire, l'entretien et les VDR complets restent. Une journée signée ne peut pas être remise à zéro.</p>
   <p class="saved" id="d-msg"></p>
+ </section>
+
+ <section id="v-parcours" hidden>
+  <h2>Parcours</h2>
+  <div class="card">
+   <form id="fparc"><div class="g2">
+    <div><label for="pa-de">Ouverture du parcours</label><input id="pa-de" type="date" required></div>
+    <div><label for="pa-a">Fermeture du parcours</label><input id="pa-a" type="date" required></div></div>
+    <div class="row"><button class="btn" id="pa-go">Afficher le parcours</button><span class="hint" id="pa-st" role="status"></span></div></form>
+  </div>
+  <div id="pa-r" hidden>
+   <svg id="pa-carte" role="img" aria-label="Carte du parcours"></svg>
+   <div class="pa-leg"><span>Lent</span><i></i><span>Rapide (plus de 10 nd)</span><span id="pa-trou" hidden>Pointillé : trajet sans trace, pas compté</span></div>
+   <div class="row" id="pa-sel" hidden><button class="btn sec" type="button" id="pa-tout">Revoir tout le parcours</button><button class="btn sec" type="button" id="pa-jour">Ouvrir cette journée</button></div>
+   <div class="pa-k" id="pa-k"></div>
+   <div class="card"><h3>Jour par jour</h3><p class="hint">Touche un jour pour le voir de près sur la carte.</p><div class="scroll" id="pa-tab"></div><p class="hint" id="pa-note"></p></div>
+  </div>
  </section>
 
  <section id="v-mouillages" hidden>
@@ -420,6 +414,11 @@ body.sig #d-reset,body.verr #o-reprendre{display:none}
 
  <section id="v-polaire" hidden>
   <h2>Polaire du bateau</h2>
+  <div class="card"><h3>Marquer une phase</h3>
+   <div class="g"><div><label for="pb-gv">Grand-voile</label><select id="pb-gv"></select></div><div><label for="pb-av">Voile d'avant</label><select id="pb-av"></select></div></div>
+   <div class="acts" style="margin-top:12px"><button type="button" class="bien" id="bien" aria-pressed="false">Bien réglé</button></div>
+   <p class="hint">Touche « Bien réglé » quand le bateau est bien réglé, puis une seconde fois à la fin. La phase est aussi notée dans le journal du jour. <span class="saved" id="pb-msg"></span></p>
+  </div>
   <div class="card">
    <div class="g">
     <div><label for="p-src">Mesures utilisées</label><select id="p-src"><option value="bien">Phases « Bien réglé »</option><option value="tout">Tout ce qui est stable sous voiles</option></select></div>
@@ -456,7 +455,7 @@ body.sig #d-reset,body.verr #o-reprendre{display:none}
 </div>
 <nav class="tabs" aria-label="Sections">
  <a href="#journal"><svg viewBox="0 0 24 24"><path d="M4 4h12l4 4v12H4z M8 10h8 M8 14h8 M8 18h5"/></svg>Journal</a>
- <a href="#journee"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>Journée</a>
+ <a href="#parcours"><svg viewBox="0 0 24 24"><circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/><path d="M7 19h8a4 4 0 0 0 0-8H9a4 4 0 0 1 0-8h8" transform="translate(0 1)"/></svg>Parcours</a>
  <a href="#mouillages"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.5"/><path d="M12 7.5V21M7 11h10M4 14c0 4 4 7 8 7s8-3 8-7"/></svg>Mouillages</a>
  <a href="#feux"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>Feux</a>
  <a href="#memento"><svg viewBox="0 0 24 24"><path d="M9 21h6l-1-11h-4z M10 10V6h4v4 M12 6V4 M7 7L3 5 M17 7l4-2 M5 21h14"/></svg>Mémento</a>
@@ -479,7 +478,9 @@ const num=v=>{if(v===''||v==null)return null;const n=Number(String(v).replace(',
 const ROSE=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
 const MODES=[['Q','À quai'],['A','Mouillage'],['V','Voile'],['M','Moteur'],['VM','Voile + moteur']];
 const DOUGLAS=['0 calme','1 ridée','2 belle','3 peu agitée','4 agitée','5 forte','6 très forte','7 grosse','8 très grosse','9 énorme'];
-const VJ_DEF=["Eau douce (quarts)","Gasoil (quarts)","Batterie service (V)","Fond de cale","Niveau d'huile","Liquide refroid.","Filtre eau de mer","État des voiles","Feux"];
+const VJ_DEF=["Eau douce (quarts)","Gasoil (quarts)","Batterie service (V)","Fond de cale","Niveau d'huile","Liquide refroid.","Filtre eau de mer","Feux"];
+/* vérifications sans niveau : une case ; la valeur gardée est « OK » (un ancien texte reste lisible à côté) */
+const VJ_CASE=/fond de cale|huile|liquide|filtre|^feux/i;
 
 let trace=null,SQL=null,relInit=false,db=null,day=today(),days=[],nav={},dayDoc=null,releves=[],evts=[],todos=[],verifs=[],editing=null,unsubDay=[];
 const S={nav:false,day:false,rel:false};
@@ -601,7 +602,7 @@ const FD_MERS=[['Méditerranée',6,41.3],['Golfe du Lion',4,42.85],['Mer Ligure'
 const fdUrl=new Map();let fdCote=null,fdCache={};
 function fdImage(n){const u=fdUrl.get(n);if(u)return typeof u==='string'?u:null;
  fdUrl.set(n,mouUrl(n).then(x=>{fdUrl.set(n,x);fdRe()}).catch(e=>{console.warn('fond',e);setTimeout(()=>fdUrl.delete(n),30000)}));return null}
-let fdT=0;const fdRe=()=>{clearTimeout(fdT);fdT=setTimeout(()=>{fdCache={};renderTrace()},60)};
+let fdT=0;const fdRe=()=>{clearTimeout(fdT);fdT=setTimeout(()=>{fdCache={};renderTrace();renderParc()},60)};
 addEventListener('online',()=>{for(const[k,v]of fdUrl)if(typeof v!=='string')fdUrl.delete(k);fdRe()});addEventListener('load',()=>fdRe());
 /* vue : cx, cy au centre, e = pixels par mètre */
 function fdDessin(W,H,cx,cy,e){const cle=[W,H,cx,cy,e].map(v=>+v.toPrecision(9)).join();if(fdCache.cle===cle)return fdCache;
@@ -645,22 +646,99 @@ function renderTrace(){const svg=$('trace'),lr=releves.filter(r=>r.lat!=null&&r.
  s+=`<circle cx="${f(B[0])}" cy="${f(B[1])}" r="6" fill="#f26a1b" stroke="#fff" stroke-width="1.5"/>`+et(A,a.heure,-8)+et(B,b.heure,B[1]>A[1]||Math.abs(B[1]-A[1])>24?16:-22);
  const garde=[...q,...all.map(P)];for(const[z,d]of[[A,-12],[B,12]])for(let k=0;k<5;k++)garde.push([z[0]+(z[0]>W-50?-1:1)*(9+k*8),z[1]+d]);
  svg.innerHTML=v.s+fdNoms(v.noms,W,H,garde)+s+FD_SRC(W,H)}
+/* ---------- parcours : plusieurs jours ou plusieurs navigations, entre deux dates ---------- */
+let parc=null,parcJour=null,parcTour=0;const PK=()=>'jdb-parcours-'+bateau;
+const isoJ=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),nv=(v,n=1)=>v==null||!isFinite(v)?'—':v.toFixed(n).replace('.',','),dur=m=>m>=60?`${Math.floor(m/60)} h ${pad(Math.round(m%60))}`:`${Math.round(m)} min`;
+const tsDe=(j,h)=>{const[y,m,d]=j.split('-').map(Number),[a,b]=(h||'').split(':').map(Number);return isNaN(a)||isNaN(b)?NaN:new Date(y,m-1,d,a,b).getTime()};
+/* jours : [{d, doc, trace, rel, evt}] dans l'ordre. Une seule règle partout : « en route » = 1 nœud ou plus */
+function parcCalcul(jours){let av=null;const T={milles:0,routeM:0,route:0,vmax:null,voile:0,moteur:0,motMin:0,motN:0,classes:0,vent:[],trous:[]},J=[];
+ /* périodes au moteur, d'après les notes ; une période jamais fermée s'arrête à la dernière position de son jour */
+ const ev=jours.flatMap(j=>j.evt.map(e=>({t:e.ts?Date.parse(e.ts):tsDe(j.d,e.heure),d:j.d,a:actsDe(e)}))).filter(e=>!isNaN(e.t)).sort((a,b)=>a.t-b.t),mot=[],notes=new Set();let on=null;
+ for(const e of ev)for(const a of e.a){if(a==='moteur_on'||a==='moteur_off'||a==='voiles')notes.add(e.d);
+  if(a==='moteur_on')on??=e;else if(on&&['moteur_off','mouillage','amarre'].includes(a)){mot.push([on.t,e.t,on.d]);on=null}
+  else if(a==='moteur_off'&&!mot.some(m=>m[2]===e.d))mot.push([tsDe(e.d,'00:00'),e.t,e.d])}
+ if(on)mot.push([on.t,Infinity,on.d]);
+ for(const j of jours){const tr=(j.trace?.pts||[]).map(([h,lat,lon,sog])=>({t:tsDe(j.d,h),lat,lon,sog})),src=tr.length>1?tr:j.rel.filter(r=>r.lat!=null&&r.lon!=null).map(r=>({t:tsDe(j.d,r.heure),lat:r.lat,lon:r.lon,sog:r.sog})),pts=src.filter(p=>!isNaN(p.t));
+  const o={d:j.d,pts,milles:0,routeM:0,route:0,vmax:j.trace?.vmax??null,trace:tr.length>1,de:null,a:null,moteur:null};
+  const seg=(p,q,lie)=>{const m=dist(p,q),dt=(q.t-p.t)/6e4,v=dt>10?m/dt*60:q.sog??(dt>0?m/dt*60:0);if(!lie&&dt<0)return;o.milles+=m;if(!(v>=1))return;o.routeM+=m;o.route+=dt;o.de??=p.t;o.a=q.t;
+   if(notes.has(j.d)){const mi=(p.t+q.t)/2;if(mot.some(x=>mi>=x[0]&&mi<x[1]))T.moteur+=m;else T.voile+=m}};
+  /* nuit en mer : la trace continue d'un jour à l'autre */
+  if(pts.length&&av){const dt=pts[0].t-av.t;if(dt<=18e5)seg(av,pts[0],true);else if(dist(av,pts[0])>1)T.trous.push([av,pts[0]]);o.suite=dt<=18e5}
+  for(let i=1;i<pts.length;i++)seg(pts[i-1],pts[i]);
+  /* vitesse maximale : médiane de trois points, pour écarter un saut du GPS */
+  if(o.vmax==null)for(let i=0;i<pts.length;i++){const l=pts.slice(Math.max(0,i-1),i+2).map(p=>p.sog).filter(v=>v!=null).sort((a,b)=>a-b);if(!l.length)continue;const v=o.trace&&l.length>2?l[1]:o.trace?l[0]:pts[i].sog;if(v!=null&&v>(o.vmax??0))o.vmax=v}
+  if(pts.length)av=pts.at(-1);
+  const m=j.doc?.moteur;if(m?.compteur_debut!=null&&m?.compteur_fin!=null&&m.compteur_fin>=m.compteur_debut)o.moteur=(m.compteur_fin-m.compteur_debut)*60;
+  else if(notes.has(j.d)){const f=pts.at(-1)?.t??NaN,l=mot.filter(x=>x[2]===j.d).map(x=>[Math.max(x[0],pts[0]?.t??x[0]),x[1]===Infinity?f:x[1]]);o.moteur=l.reduce((s,x)=>s+(x[1]>x[0]?(x[1]-x[0])/6e4:0),0)}
+  if(o.moteur!=null){T.motMin+=o.moteur;T.motN++}
+  const w=j.rel.map(r=>r.vent_kn).filter(v=>v!=null);o.vent=w.length?Math.max(...w):null;T.vent.push(...w);
+  T.milles+=o.milles;T.routeM+=o.routeM;T.route+=o.route;if(o.vmax!=null&&o.vmax>(T.vmax??-1)){T.vmax=o.vmax;T.vmaxJ=j.d}
+  if(notes.has(j.d)&&o.milles)T.classes++;J.push(o)}
+ T.nav=J.filter(o=>o.route>0);T.long=T.nav.reduce((a,b)=>b.milles>(a?.milles??0)?b:a,null);return{T,J}}
+async function parcCharger(){const de=$('pa-de').value,a=$('pa-a').value,st=$('pa-st'),n=++parcTour,b=bateau;if(!de||!a)return;
+ if(a<de){st.textContent='La fermeture doit venir après l\u2019ouverture.';return}
+ if(!db){st.textContent='Le journal n\u2019est pas encore connecté.';return}
+ try{localStorage.setItem(PK(),JSON.stringify([de,a]))}catch{}
+ st.textContent='Je rassemble les journées…';const vieux=()=>n!==parcTour||b!==bateau;
+ try{const s=await db.collection(P('jours')).get(),l=ovCol(P('jours'),s.docs.map(x=>({...x.data(),id:x.id}))).filter(x=>x.id>=de&&x.id<=a).sort((x,y)=>x.id<y.id?-1:1),jours=[];
+  for(let i=0;i<l.length;i+=5){if(vieux())return;jours.push(...await Promise.all(l.slice(i,i+5).map(async doc=>{const d=doc.id,q='jours/'+d,[t,r,e]=await Promise.all([db.doc(P(q+'/trace/vdr')).get(),db.collection(P(q+'/releves')).get(),db.collection(P(q+'/evenements')).get()]),ls=x=>x.docs.map(y=>({...y.data(),id:y.id}));
+    return{d,doc,trace:ovDoc(P(q+'/trace/vdr'),t.exists?t.data():null),rel:ovCol(P(q+'/releves'),ls(r)).sort(byHeure),evt:ovCol(P(q+'/evenements'),ls(e))}})));st.textContent=`Je rassemble les journées… ${jours.length} sur ${l.length}`}
+  if(vieux())return;parc={de,a,...parcCalcul(jours)};parcJour=null;st.textContent='';parcTexte();renderParc()}
+ catch(e){console.error(e);if(!vieux())st.textContent='Lecture impossible : '+(offline()?'pas de réseau.':(e?.message||e?.code||'réessaie dans un instant')+'.')}}
+function parcOuvrir(){if(!$('pa-de').value){let s=null;try{s=JSON.parse(localStorage.getItem(PK()))}catch{}const d=new Date();d.setDate(d.getDate()-6);[$('pa-de').value,$('pa-a').value]=Array.isArray(s)?s:[isoJ(d),today()]}
+ if(db)parcCharger()}
+function parcTexte(){const{T,J}=parc,vu=J.filter(o=>o.pts.length>1),r=$('pa-r');r.hidden=!vu.length;
+ if(!vu.length){$('pa-st').textContent=J.length?'Aucune trace ni position entre ces deux dates.':'Aucune journée dans le journal entre ces deux dates.';return}
+ const jc=d=>fmtDay(d).replace(/ \d{4}$/,''),v=T.vent,k=[[nv(T.milles)+' NM','Distance parcourue'],[`${T.nav.length}`,`Jour${T.nav.length>1?'s':''} de navigation`],[dur(T.route),'Temps en route'],[(T.route?nv(T.routeM/T.route*60):'—')+' nd','Vitesse moyenne en route'],[nv(T.vmax)+' nd','Vitesse maximale'+(T.vmaxJ?', '+jc(T.vmaxJ):'')]];
+ if(T.nav.length>1)k.push([nv(T.long.milles)+' NM','Plus longue journée, '+jc(T.long.d)]);
+ if(T.classes)k.push([nv(T.voile)+' NM','À la voile'],[nv(T.moteur)+' NM','Au moteur']);
+ if(T.motN)k.push([dur(T.motMin),'Moteur en marche']);
+ if(v.length)k.push([Math.round(moy(v))+' nd','Vent moyen'],[Math.max(...v)+' nd','Vent maximal relevé']);
+ $('pa-k').innerHTML=k.map(([a,b])=>`<div><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('');
+ $('pa-tab').innerHTML=`<table class="mat"><thead><tr><th>Jour</th><th>Milles</th><th>En route</th><th>Moy.</th><th>Max.</th><th>Vent max.</th></tr></thead><tbody>${J.map(o=>`<tr data-j="${o.d}"><th>${o.pts.length>1?`<button type="button" data-pj="${o.d}">${esc(jc(o.d))}</button>`:esc(jc(o.d))}</th>${o.pts.length>1?`<td>${nv(o.milles)}</td><td>${o.route?dur(o.route):'—'}</td><td>${o.route?nv(o.routeM/o.route*60):'—'}</td><td>${nv(o.vmax)}</td>`:'<td colspan="4">pas de trace</td>'}<td>${o.vent??'—'}</td></tr>`).join('')}</tbody></table>`;
+ const n=['Vitesses en nœuds. « En route » : à 1 nœud ou plus.'];
+ if(T.classes)n.push(`Voile et moteur : d\u2019après tes notes, sur ${T.classes} jour${T.classes>1?'s':''}.`);if(T.motN)n.push('Moteur : compteur d\u2019heures, sinon tes notes Moteur ON et OFF.');
+ if(J.some(o=>o.pts.length>1&&!o.trace))n.push('Les jours sans trace sont calculés avec les relevés, en ligne droite.');
+ if(window.jdbLocal?.partiel(parc.de))n.push('Sur le téléphone, les jours anciens n\u2019ont qu\u2019une trace allégée, sans vent ni notes : ouvre le journal dans Claude pour le calcul complet.');
+ $('pa-note').textContent=n.join(' ')}
+function renderParc(){const svg=$('pa-carte');if(!parc||$('v-parcours').hidden||$('pa-r').hidden&&!parc.J.some(o=>o.pts.length>1))return;$('pa-r').hidden=false;
+ const W=svg.clientWidth||360,H=svg.clientHeight||360,L=parc.J.filter(o=>o.pts.length>1),vus=parcJour?L.filter(o=>o.d===parcJour):L;if(!vus.length)return;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ let x0=1/0,x1=-1/0,y0=1/0,y1=-1/0;for(const o of vus)for(const p of o.pts){const x=MX(p.lon),y=MY(p.lat);x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
+ const m=36,cx=(x0+x1)/2,cy=(y0+y1)/2,e=Math.min((W-2*m)/((x1-x0)||1),(H-2*m)/((y1-y0)||1),H/(6*1852/Math.cos(vus[0].pts[0].lat*Math.PI/180))),f=n=>n.toFixed(1);
+ const X=p=>[W/2+(MX(p.lon)-cx)*e,H/2-(MY(p.lat)-cy)*e],v=fdDessin(W,H,cx,cy,e),garde=[],coul=new Map();let bord='',s='',av=null;
+ for(const o of L){const vif=!parcJour||o.d===parcJour;let d='',der=null;const pts=o.suite&&av?[av,...o.pts]:o.pts;
+  /* un point tous les 2 pixels suffit à l'écran */
+  pts.forEach((p,i)=>{const q=X(p);if(der&&i<pts.length-1&&Math.hypot(q[0]-der[0],q[1]-der[1])<2)return;d+=(der?'L':'M')+f(q[0])+' '+f(q[1]);if(vif)garde.push(q);
+   if(der&&vif){const c=p.sog==null?'#9fb4cc':vcol(Math.round(Math.min(10,Math.max(2.5,p.sog))*2)/2);coul.set(c,(coul.get(c)||'')+`M${f(der[0])} ${f(der[1])}L${f(q[0])} ${f(q[1])}`)}der=q});
+  bord+=`<path d="${d}" fill="none" stroke="#0b1f3a" stroke-opacity="${vif?.75:.35}" stroke-width="${vif?5.5:2.5}" stroke-linecap="round" stroke-linejoin="round"/>`;av=o.pts.at(-1)}
+ for(const[a,b]of parc.T.trous){const p=X(a),q=X(b);bord+=`<path d="M${f(p[0])} ${f(p[1])}L${f(q[0])} ${f(q[1])}" fill="none" stroke="#0b1f3a" stroke-opacity=".6" stroke-width="2" stroke-dasharray="3 6"/>`}
+ for(const[c,d]of coul)s+=`<path d="${d}" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`;
+ /* une date au départ de chaque jour, tant qu'elles ne se touchent pas */
+ const pose=[];for(const o of vus){const q=X(o.pts[0]),g=q[0]>W-70,b=[g?q[0]-64:q[0]+6,q[1]-20,g?q[0]-6:q[0]+64,q[1]];s+=`<circle cx="${f(q[0])}" cy="${f(q[1])}" r="4" fill="#fff" stroke="#0b1f3a" stroke-width="1.5"/>`;
+  if(pose.some(p=>b[0]<p[2]&&b[2]>p[0]&&b[1]<p[3]&&b[3]>p[1]))continue;pose.push(b);for(let x=b[0];x<=b[2];x+=8)garde.push([x,q[1]-4],[x,q[1]-18]);
+  s+=`<text class="nf" x="${f(q[0]+(g?-9:9))}" y="${f(q[1]-6)}" font-size="13" text-anchor="${g?'end':'start'}">${esc(fmtDay(o.d).split(' ').slice(1,3).join(' '))}</text>`}
+ const F=X(vus.at(-1).pts.at(-1));s+=`<circle cx="${f(F[0])}" cy="${f(F[1])}" r="6" fill="#f26a1b" stroke="#fff" stroke-width="1.5"/>`;
+ svg.innerHTML=v.s+fdNoms(v.noms,W,H,garde)+bord+s+FD_SRC(W,H);$('pa-trou').hidden=!parc.T.trous.length;$('pa-sel').hidden=!parcJour;
+ for(const r of $('pa-tab').querySelectorAll('tr[data-j]'))r.setAttribute('aria-current',r.dataset.j===parcJour)}
+$('fparc').onsubmit=e=>{e.preventDefault();parcCharger()};
+$('pa-tab').onclick=e=>{const b=e.target.closest('[data-pj]');if(!b)return;parcJour=parcJour===b.dataset.pj?null:b.dataset.pj;renderParc();$('pa-carte').scrollIntoView({block:'nearest',behavior:'smooth'})};
+$('pa-tout').onclick=()=>{parcJour=null;renderParc()};$('pa-jour').onclick=()=>{const d=parcJour;if(d&&!busy){allerJour(d);location.hash='journal';scrollTo({top:0})}};
 const LIB_ACT={quart:'Quart',moteur_on:'Moteur ON',moteur_off:'Moteur OFF',voiles:'Voiles hissées',ris:'Ris',mouillage:'Mouillage',amarre:'Amarré',polaire_debut:'Début bien réglé',polaire_fin:'Fin bien réglé'};
 function tagsDe(e){const t=[...actsDe(e).filter(a=>a!=='voilure').map(a=>LIB_ACT[a]||a),e.voilure?libV(e.voilure):'',e.vent_kn!=null||e.vent_dir?`Vent ${e.vent_dir||''} ${e.vent_kn!=null?e.vent_kn+' nd':''}`:''].filter(Boolean);e._cl=t.length>0;return t.length?`<div class="tags">${t.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}
 function remplir(sel,l,v){const el=$(sel);if(el===document.activeElement)return;const h='<option value="">—</option>'+l.map(x=>`<option>${esc(x)}</option>`).join('');if(el._h!==h){el.innerHTML=h;el._h=h}el.value=v||''}
 const phaseOuverte=()=>{let d=null;for(const e of tri(evts))for(const a of actsDe(e)){if(a==='polaire_debut')d=e;else if(FIN_PHASE.has(a)||a==='voilure')d=null}return d};
 const FIN_PHASE=new Set(['polaire_fin','moteur_on','ris','mouillage','amarre']);
-function renderVoil(){const v=voilureAct();if(!voilTouche){remplir('vo-gv',listeGV(),v?.gv);remplir('vo-av',listeAV(),v?.avant)}
+function renderVoil(){const v=voilureAct();if(!voilTouche){remplir('vo-gv',listeGV(),v?.gv);remplir('vo-av',listeAV(),v?.avant);remplir('pb-gv',listeGV(),v?.gv);remplir('pb-av',listeAV(),v?.avant)}
  const p=day===today()?phaseOuverte():null,b=$('bien');b.setAttribute('aria-pressed',!!p);b.textContent=p?`Fin du réglage (${Math.max(0,Math.round((Date.now()-Date.parse(p.ts))/60000))} min)`:'Bien réglé'}
 let voilTouche=false;setInterval(()=>{if(!document.hidden)renderVoil()},30000);
-$('vo-gv').onchange=$('vo-av').onchange=()=>{voilTouche=true};
-async function noterVoilure(){const v={gv:$('vo-gv').value||null,avant:$('vo-av').value||null};if(!v.gv&&!v.avant){banner('Choisis d\u2019abord la grand-voile et la voile d\u2019avant.');$('vo-gv').focus();return false}
- const ok=await w(addNote('Voilure : '+libV(v),{action:'voilure',voilure:v}),$('e-msg'));if(ok)voilTouche=false;return ok}
+for(const k of['gv','av'])for(const[a,b]of[['vo-','pb-'],['pb-','vo-']])$(a+k).onchange=()=>{$(b+k).value=$(a+k).value;voilTouche=true};
+async function noterVoilure(pre='vo-',msg='e-msg'){const v={gv:$('vo-gv').value||null,avant:$('vo-av').value||null};if(!v.gv&&!v.avant){banner('Choisis d\u2019abord la grand-voile et la voile d\u2019avant.');$(pre+'gv').focus();return false}
+ const ok=await w(addNote('Voilure : '+libV(v),{action:'voilure',voilure:v}),$(msg));if(ok)voilTouche=false;return ok}
 $('vo-b').onclick=()=>{if(db)noterVoilure()};
 $('bien').onclick=async()=>{if(!db)return;const b=$('bien');b.disabled=true;try{
- if(phaseOuverte()){await w(addNote('Fin du réglage',{action:'polaire_fin'}),$('e-msg'));return}
- if(voilTouche||!voilureAct()){if(!(await noterVoilure()))return}
- banner('');await w(addNote('Bien réglé, phase gardée pour la polaire ('+libV(voilureAct()||{gv:$('vo-gv').value,avant:$('vo-av').value})+')',{action:'polaire_debut'}),$('e-msg'))}finally{b.disabled=false}};
+ if(phaseOuverte()){await w(addNote('Fin du réglage',{action:'polaire_fin'}),$('pb-msg'));return}
+ if(voilTouche||!voilureAct()){if(!(await noterVoilure('pb-','pb-msg')))return}
+ banner('');await w(addNote('Bien réglé, phase gardée pour la polaire ('+libV(voilureAct()||{gv:$('vo-gv').value,avant:$('vo-av').value})+')',{action:'polaire_debut'}),$('pb-msg'))}finally{b.disabled=false}};
 function renderTl(){renderVoil();renderSejour();
  const items=[...releves.map(r=>({...r,_k:'r'})),...evts.map(e=>({...e,_k:'e'}))].sort((a,b)=>(b.heure||'').localeCompare(a.heure||''));
  $('tl').innerHTML=items.length?items.map(it=>{
@@ -729,19 +807,21 @@ $('fev').onsubmit=async e=>{e.preventDefault();if(!db)return;const t=$('e-txt').
  if(await w(addNote(t),$('e-msg')))$('e-txt').value=''};
 
 /* ---------- onglet journée ---------- */
-const DF=[...document.querySelectorAll('#v-journee [data-k]')];
+const DF=[...document.querySelectorAll('#v-journal [data-k]')];
 function renderDay(){const d=dayDoc||{};
  for(const el of DF){if(el===document.activeElement)continue;let v=el.dataset.k==='meteo_texte'?(d.meteo_programme?.texte??''):get(d,el.dataset.k);if(Array.isArray(v))v=v.join(', ');el.value=v??''}
  vueMeteo('d-meteo');const mp=d.meteo_programme;$('d-meteo-src').textContent=mp&&(mp.source||mp.emis_le)?[mp.source,mp.zone,mp.emis_le&&'émis le '+mp.emis_le.replace('T',' à '),mp.recupere_le&&'récupéré le '+mp.recupere_le.replace('T',' à ')].filter(Boolean).join(' · '):'';
- const sg=$('d-signe');sg.className='box'+(d.signe?' ok':'');sg.textContent=d.signe?'✓':'';sg.setAttribute('aria-pressed',!!d.signe);
- const vj=d.verifs_jour||{},keys=[...new Set([...(nav.verifs_jour||VJ_DEF),...Object.keys(vj).filter(k=>!/moteur/i.test(k))])];
+ const sg=$('d-signe');sg.className='box'+(d.signe?' ok':'');sg.textContent=d.signe?'✓':'';sg.setAttribute('aria-pressed',!!d.signe);if(!sg.dataset.armed)$('d-signe-t').textContent=T_SIGNE+(d.signe?signeLe(d)+(d.signe_par?' ('+d.signe_par+')':''):'');
+ const vj=d.verifs_jour||{},tous=[...new Set([...(nav.verifs_jour||VJ_DEF),...Object.keys(vj).filter(k=>!/moteur/i.test(k))])].filter(k=>!/voiles/i.test(k)||vj[k]),keys=tous.filter(k=>!VJ_CASE.test(k));
+ $('vjc').innerHTML=tous.filter(k=>VJ_CASE.test(k)).map(k=>`<li><button type="button" class="box${vj[k]?' ok':''}" data-vjc="${esc(k)}" aria-label="${esc(k)} vérifié" aria-pressed="${!!vj[k]}">${vj[k]?'✓':''}</button><span class="t">${esc(k)}${vj[k]&&vj[k]!=='OK'?`<small>${esc(vj[k])}</small>`:''}</span></li>`).join('');
  const have=[...$('vj').querySelectorAll('[data-v]')].map(i=>i.dataset.v).join('|');
  if(have!==keys.join('|'))$('vj').innerHTML=keys.map((k,i)=>/quarts/.test(k)?quartHtml(k):`<div><label for="vj${i}">${esc(k)}</label><input id="vj${i}" data-v="${esc(k)}"></div>`).join('');
  const qk=keys.filter(k=>/quarts/.test(k));if([...$('o-vq').querySelectorAll('[data-v]')].map(i=>i.dataset.v).join('|')!==qk.join('|'))$('o-vq').innerHTML=qk.map(quartHtml).join('');
  for(const i of $('vj').querySelectorAll('input[data-v]'))if(i!==document.activeElement)i.value=vj[i.dataset.v]??'';
  for(const g of document.querySelectorAll('.seg[data-v]'))for(const b of g.children)b.setAttribute('aria-pressed',vj[g.dataset.v]===b.dataset.qv);
  for(const j of document.querySelectorAll('[data-jg]'))j.innerHTML=jauge(vj[j.dataset.jg]);
- renderMaj();renderEsc()}
+ const an=[d.commentaire,...(d.escales||[]).map(x=>[x.nom,x.infos].filter(Boolean).join(' : ')),d.securite&&'Sécurité : '+d.securite].filter(Boolean);$('anc-c').hidden=!an.length;$('anc').textContent=an.join('\n\n');
+ renderMaj()}
 const QV=['Vide','1/4','1/2','3/4','Plein'],QC=['#d93025','#e8590c','#f2a900','#7cb518','#1f9d55'];
 const jauge=v=>{const n=QV.indexOf(v);return `<svg viewBox="0 0 34 14" width="34" height="14" aria-hidden="true">${[0,1,2,3].map(i=>`<rect x="${i*8.5}" y="1" width="7" height="12" rx="2" fill="${n>i?QC[n]:'none'}" stroke="${n>=0?QC[n]:'#9aa7b6'}" stroke-width="1.4"/>`).join('')}</svg>`};
 function quartHtml(k){return `<div style="grid-column:1/-1"><label style="display:flex;align-items:center;gap:8px">${esc(k.replace(' (quarts)',''))}<span class="jg" data-jg="${esc(k)}"></span></label><div class="seg" data-v="${esc(k)}">${QV.map(x=>`<button type="button" data-qv="${x}" aria-pressed="false">${x}</button>`).join('')}</div></div>`}
@@ -756,16 +836,18 @@ for(const el of DF)el.addEventListener('change',async()=>{if(!db)return;const k=
  await w(saveDay(expandForUpdate(patch)),$('d-msg'))});
 function expandForUpdate(p){return expand(p)}
 $('vj').addEventListener('change',async e=>{const i=e.target.closest('input[data-v]');if(!i||!db)return;await w(saveDay({verifs_jour:{[i.dataset.v]:i.value.trim()}}),$('d-msg'))});
+$('vjc').onclick=async e=>{const b=e.target.closest('[data-vjc]');if(!b||!db)return;const k=b.dataset.vjc;await w(saveDay({verifs_jour:{[k]:dayDoc?.verifs_jour?.[k]?'':'OK'}}),$('d-msg'))};
+const versNoter=()=>setTimeout(()=>$('noter').scrollIntoView({block:'start'}),80);$('va-noter').onclick=versNoter;
 const signer=()=>saveDay({signe:true,signe_le:localIso(),signe_par:dayDoc?.skipper||nav.skipper||''});
 $('d-signe').onclick=async()=>{const b=$('d-signe'),t=$('d-signe-t');if(!db||signee())return;
  if(!b.dataset.armed){b.dataset.armed=1;t.textContent='Toucher encore pour signer et verrouiller';clearTimeout(b._t);b._t=setTimeout(()=>{delete b.dataset.armed;t.textContent=T_SIGNE},6000);return}
  clearTimeout(b._t);delete b.dataset.armed;t.textContent=T_SIGNE;await w(signer(),$('d-msg'))};
-const T_SIGNE='Journée clôturée et signée par le skipper';
+const T_SIGNE='Navigation clôturée et signée par le skipper',signeLe=d=>d.signe_le?' le '+fmtDay(d.signe_le.slice(0,10))+' à '+d.signe_le.slice(11,16):'';
 const fmtV=v=>vide(v)?'vide':Array.isArray(v)?v.map(x=>typeof x==='object'?(x.nom||x.motif||x.legende||x.fichier||x.recupere_le||'élément'):x).join(', '):String(v);
 const court=t=>t.length>160?t.slice(0,160)+'…':t;
 function renderVerrou(){const s=signee(),v=$('verrou'),d=dayDoc||{};document.body.classList.toggle('sig',s);document.body.classList.toggle('verr',verrou());
  v.hidden=!s;v.classList.toggle('corr',!!corr);if(corr||!s)$('ver-f').hidden=true;
- $('ver-t').innerHTML=corr?`<b>Correction en cours.</b> Motif : ${esc(corr.motif)}. Chaque changement est gardé avec l'ancienne valeur.`:`<b>Journée signée${d.signe_le?' le '+esc(fmtDay(d.signe_le.slice(0,10)))+' à '+esc(d.signe_le.slice(11,16)):''}${d.signe_par?' par '+esc(d.signe_par):''}.</b> Elle est verrouillée.`;
+ $('ver-t').innerHTML=corr?`<b>Correction en cours.</b> Motif : ${esc(corr.motif)}. Chaque changement est gardé avec l'ancienne valeur.`:`<b>Navigation clôturée et signée${esc(signeLe(d))}${d.signe_par?' par '+esc(d.signe_par):''}.</b> Elle est verrouillée.`;
  $('ver-b').textContent=corr?'Terminer la correction':'Corriger la journée';
  const l=[...corrections].sort((a,b)=>(b.ts||'').localeCompare(a.ts||''));$('cor-c').hidden=!l.length;
  $('cor').innerHTML=l.map(c=>`<li><span class="h">${esc((c.le||'').slice(11,16))}</span><div><b>${esc(c.element)}</b> · ${esc(c.operation)} <span class="hint">le ${esc((c.le||'').slice(0,10))}${c.par?' par '+esc(c.par):''}</span><div>Motif : ${esc(c.motif)}</div>${(c.changements||[]).map(x=>`<div class="d">${esc(x.champ)} : ${esc(court(fmtV(x.avant)))} → ${esc(court(fmtV(x.apres)))}</div>`).join('')}</div></li>`).join('');
@@ -773,8 +855,8 @@ function renderVerrou(){const s=signee(),v=$('verrou'),d=dayDoc||{};document.bod
 $('ver-b').onclick=()=>{if(corr){corr=null;rerender();return}$('ver-f').hidden=!$('ver-f').hidden;if(!$('ver-f').hidden)$('ver-m').focus()};
 $('ver-f').onsubmit=e=>{e.preventDefault();const m=$('ver-m').value.trim();if(!m||!signee())return;corr={motif:m};$('ver-m').value='';banner('');rerender()};
 /* journée verrouillée : rien ne se saisit dans les onglets de la journée (le VDR reste chargeable, il est conservé à part) */
-for(const v of['v-journal','v-journee','v-checklists','v-ouverture'])for(const t of['click','change','submit','beforeinput'])$(v).addEventListener(t,e=>{
- if(!verrou()||e.target.closest('a,summary')||e.target.id==='vdr-f'||e.target.closest('label[for=vdr-f]'))return;
+for(const v of['v-journal','v-checklists','v-ouverture'])for(const t of['click','change','submit','beforeinput'])$(v).addEventListener(t,e=>{
+ if(!verrou()||e.target.closest('a,summary,#va-noter')||e.target.id==='vdr-f'||e.target.closest('label[for=vdr-f]'))return;
  if(t==='click'&&!e.target.closest('button,select'))return;
  e.preventDefault();e.stopPropagation();banner(errSigne().message);if(t!=='beforeinput')rerender();scrollTo({top:0,behavior:'smooth'})},true);
 
@@ -892,7 +974,7 @@ async function rester(t){if(!db||resteEnCours)return false;resteEnCours=true;
  try{const deja=dayDoc?.sejour===t,eq=$('o-equipage').value.split(',').map(x=>x.trim()).filter(Boolean),prog=$('o-programme').value.trim()||dayDoc?.programme||SEJ[t];
   if(!(await w(saveDay({equipage:eq.length?eq:dayDoc?.equipage||[],skipper:dayDoc?.skipper||nav.skipper||'',programme:prog,sejour:t,ouverture_faite:localIso()}),$('o-msg'))))return false;
   if(!deja)await w(addNote(t==='port'?'On reste amarré':'On reste au mouillage',{action:t==='port'?'amarre':'mouillage'}));
-  location.hash='journal';scrollTo({top:0});return true}finally{resteEnCours=false}}
+  location.hash='journal';versNoter();return true}finally{resteEnCours=false}}
 for(const b of document.querySelectorAll('[data-rester]'))b.onclick=()=>rester(b.dataset.rester);
 function renderSejour(){const t=dayDoc?.sejour,ok=t in SEJ;$('sejour-c').hidden=!ok;if(ok)$('sejour-t').textContent=t==='port'?'Le bateau reste amarré':'Le bateau reste au mouillage';$('sejour-b').hidden=day!==today()||verrou()}
 $('sejour-b').onclick=async()=>{if(!db)return;const p=dayDoc?.programme||'',eff=Object.values(SEJ).includes(p);
@@ -904,7 +986,7 @@ $('o-next').onclick=()=>{const t=step===0&&dayDoc?.sejour!=='navigation'?sejourD
 $('o-steps').onclick=e=>{const b=e.target.closest('[data-st]');if(b)go(+b.dataset.st)};
 $('o-meteo-btn').onclick=()=>meteo();
 $('o-go').onclick=async()=>{await saveStep();if(db&&!(await w(saveDay({ouverture_faite:localIso(),sejour:'navigation'}))))return;
- if(db)await w(addNote('Appareillage'));location.hash='journal'};
+ if(db)await w(addNote('Appareillage'));location.hash='journal';versNoter()};
 $('o-reprendre').onclick=()=>{step=0;location.hash='ouverture'};
 $('d-reset').onclick=async()=>{const b=$('d-reset'),lab='Remettre la journée à zéro';if(!db||signee())return;
  if(!b.dataset.armed){b.dataset.armed=1;b.textContent='Toucher encore pour tout effacer';clearTimeout(b._t);b._t=setTimeout(()=>{delete b.dataset.armed;b.textContent=lab},6000);return}
@@ -1020,7 +1102,7 @@ async function meteo(){const st=$('o-meteo-st'),srcs=$('o-sources');if(verrou())
   if(db)await w(saveDay({meteo_programme:mp,meteo_bms:_bms.replace(/^⚠️ /,''),conseil:_conseil}),$('o-msg'))}
  catch(e){console.error(e);st.textContent=errMsg(e)}
  finally{$('o-meteo-btn').disabled=false}}
-async function meteoMaj(motif){const st=$('d-maj-st');if(verrou()){banner(errSigne().message);return errSigne().message}location.hash='journee';
+async function meteoMaj(motif){const st=$('d-maj-st');if(verrou()){banner(errSigne().message);return errSigne().message}location.hash='journal';setTimeout(()=>$('d-maj-c').scrollIntoView({block:'nearest'}),80);
  if(offline()){st.textContent='Pas de réseau : reprends la météo quand la connexion revient.';return 'hors ligne'}
  if(!sample||!db){st.textContent="La recherche météo n'est pas disponible ici.";return 'indisponible'}
  const prog=dayDoc?.programme||'';if(!prog){st.textContent="Il manque le programme de la journée.";return 'programme manquant'}
@@ -1257,7 +1339,7 @@ function renderPol(){if($('v-polaire').hidden)return;
  for(const x of mes){const [X,Y]=XY(x.a,x.v);g+=`<circle cx="${X}" cy="${Y}" r="5" fill="${x.n>=MINI?'var(--s1)':'var(--card)'}" stroke="${x.n>=MINI?'var(--card)':'var(--s1)'}" stroke-width="2"><title>${x.a}° : ${f1(x.v)} nd, ${x.n} min</title></circle>`}
  $('p-graph').innerHTML=mes.length||ref.length?`<svg class="pol" viewBox="0 0 270 415" role="img" aria-label="Polaire à ${W} nœuds de vent réel">${g}</svg><div class="lg">${mes.length?'<span><i></i>Mesurée</span>':''}${ref.length?'<span><i class="r"></i>Théorique</span>':''}</div>`:'';
  const tot=Object.values(p).reduce((a,x)=>a+x.n,0),fond=polDocs.some(d=>d.vitesse==='fond'&&d.pts?.length),sansVent=polDocs.length&&polDocs.every(d=>d.vent===false);
- $('p-st').textContent=tot?`${tot} minutes retenues. Vitesse affichée : ${$('p-src').value==='bien'?'la médiane des phases':'celle dépassée une minute sur cinq'}. Point creux : moins de ${MINI} minutes, à confirmer.${fond?' Une partie vient de la vitesse GPS, donc le courant s\u2019y ajoute.':''}`:sansVent?'Les fichiers chargés ne contiennent pas de vent : vérifie que l\u2019anémomètre arrive à qtVlm.':'Pas encore de mesure. Marque des phases « Bien réglé » dans le Journal, puis charge le VDR le soir.';
+ $('p-st').textContent=tot?`${tot} minutes retenues. Vitesse affichée : ${$('p-src').value==='bien'?'la médiane des phases':'celle dépassée une minute sur cinq'}. Point creux : moins de ${MINI} minutes, à confirmer.${fond?' Une partie vient de la vitesse GPS, donc le courant s\u2019y ajoute.':''}`:sansVent?'Les fichiers chargés ne contiennent pas de vent : vérifie que l\u2019anémomètre arrive à qtVlm.':'Pas encore de mesure. Marque des phases « Bien réglé » ci-dessus, puis charge le VDR le soir.';
  $('p-tab').innerHTML=as.length?`<table class="mat"><thead><tr><th>Angle \\ vent</th>${ws.map(w=>`<th>${w} nd</th>`).join('')}</tr></thead><tbody>${as.map(a=>`<tr><th>${a}°</th>${ws.map(w=>{const x=p[w+'/'+a],q=x&&refV(w,a);return`<td>${x?`${f1(x.v)}<small>${x.n} min${q?`, ${Math.round(100*x.v/q)} %`:''}</small>`:'·'}</td>`}).join('')}</tr>`).join('')}</tbody></table>${polRef?'<p class="hint">Le pourcentage compare à la polaire théorique.</p>':''}`:'<p class="hint">Le tableau apparaît avec les premières mesures.</p>';
  $('p-exp').disabled=!tot;$('p-ref').textContent=polRef?`${polRef.nom} : vent de ${polRef.tws[0]} à ${polRef.tws.at(-1)} nd.`:'Aucune. Charge le fichier .pol ou .csv utilisé par qtVlm pour comparer.';
  const ph=polDocs.flatMap(d=>(d.phases||[]).map(x=>({...x,date:d.date}))).sort((a,b)=>(b.date+b.de).localeCompare(a.date+a.de));
@@ -1322,25 +1404,17 @@ async function brancherMic(){
 
 /* ---------- escales ---------- */
 const slug=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,80)||'x';
-const ICON_DEL='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>';
-$('esc').addEventListener('click',async e=>{const b=e.target.closest('[data-esd]');if(!b||!db)return;const l=(dayDoc?.escales||[]).filter((_,i)=>i!=b.dataset.esd);await w(saveDay({escales:l}),$('d-msg'))});
-function renderEsc(){const l=dayDoc?.escales||[];
- $('esc').innerHTML=l.map((x,i)=>x.type==='mouillage'?'':`<li><span class="h" style="font-size:15px">Port</span><div><div style="display:flex;align-items:center;gap:8px"><b style="flex:1">${esc(x.nom)}</b><button type="button" class="del" data-esd="${i}" aria-label="Effacer ${esc(x.nom)}" title="Effacer">${ICON_DEL}</button></div><textarea data-es="${i}" style="min-height:90px">${esc(x.infos||'')}</textarea><span class="hint">${esc(x.source||'')}</span></div></li>`).join('')||'<li><span></span><span class="hint">Aucun port noté aujourd\u2019hui.</span></li>'}
-$('esc').addEventListener('change',async e=>{const i=e.target.dataset.es;if(i==null||!db)return;const l=(dayDoc?.escales||[]).map(x=>({...x}));l[i].infos=e.target.value.trim();await w(saveDay({escales:l}),$('d-msg'));
- await w(D.doc('escales/'+slug(l[i].nom)).set({...l[i],maj:localIso()}))});
-async function escale(nom){const type='port';const st=$('es-st');if(verrou())return errSigne().message;if(!db)return 'journal non connecté';
+async function escale(nom){const type='port';if(!db)return 'journal non connecté';
  let info=null;try{const g=await D.doc('escales/'+slug(nom)).get();if(g.exists)info=g.data()}catch{}
- if(!info&&sample){st.textContent=`Je cherche les infos utiles sur ${nom}…`;
+ if(!info&&sample){
   try{const r=await sample(`Tu prépares une fiche d'escale pour ${gabarit()}.
 Port : « ${nom} ». Cherche : canal VHF et téléphone de la capitainerie, accueil visiteurs, profondeurs, carburant, eau, électricité, douches, avitaillement, tarif nuitée si connu, particularités d'accès. Navily peut aider.
 Réponds en 3 à 6 lignes courtes, concrètes, sans phrase d'introduction, puis une dernière ligne « Sources : » avec les noms des sites. N'invente rien.`,{webSearch:true,cache:false});
    info={nom,type,infos:(r.text||'').trim(),source:(r.sources||[]).slice(0,3).map(x=>x.title||x.url).join(', ')}}
   catch(e){console.error(e);info={nom,type,infos:'',source:''}}}
  info=info||{nom,type,infos:'',source:''};
- const l=[...(dayDoc?.escales||[]).filter(x=>x.nom!==nom),{nom,type,infos:info.infos||'',source:info.source||''}];
- await w(saveDay({escales:l}),$('d-msg'));if(info.infos)await w(D.doc('escales/'+slug(nom)).set({nom,type,infos:info.infos,source:info.source||'',maj:localIso()}));
- st.textContent=info.infos?'':'Rien trouvé : note les infos à la main.';return info.infos||'rien trouvé'}
-$('fesc').onsubmit=async e=>{e.preventDefault();const n=$('es-nom').value.trim();if(!n)return;$('es-nom').value='';await escale(n)};
+ if(info.infos)await w(D.doc('escales/'+slug(nom)).set({nom,type,infos:info.infos,source:info.source||'',maj:localIso()}));
+ return info.infos||'rien trouvé'}
 const risSuivant=()=>{const v=voilureAct(),l=listeGV(),n=v&&l[l.indexOf(v.gv)+1];return v?.gv&&/ris/.test(n||'')?{voilure:{...v,gv:n}}:{}};
 const ACTS={moteur_on:'Moteur ON',moteur_off:'Moteur OFF',voiles:'Voiles hissées',ris:'Prise de ris',mouillage:'Au mouillage',amarre:'Amarré'};
 $('acts').onclick=async e=>{const b=e.target.closest('[data-act]');if(!b||!db)return;const a=b.dataset.act,x=$('e-txt').value.trim();
@@ -1355,10 +1429,9 @@ const TOOLS=[
    await D.collection(`jours/${day}/releves`).add(r);if(!dayDoc)await saveDay({ouvert:r.maj});return 'relevé de '+r.heure+' ajouté'}},
  {name:'ajouter_evenement',description:"Note ce que dit le skipper dans le journal du jour, horodaté à l'heure d'envoi. C'est l'outil par défaut pendant la journée.",inputSchema:{type:'object',properties:{texte:{type:'string'}},required:['texte']},
   execute:async a=>{await addNote(a.texte);return 'noté à '+now()}},
- {name:'modifier_journee',description:"Modifie des champs de la journée. commentaire_ajout ajoute une phrase à la fin du commentaire existant. verifs_jour : objet libellé → valeur.",
-  inputSchema:{type:'object',properties:{programme:{type:'string'},equipage:{type:'array',items:{type:'string'}},commentaire:{type:'string'},commentaire_ajout:{type:'string'},securite:{type:'string'},meteo_texte:{type:'string'},compteur_debut:{type:'number'},compteur_fin:{type:'number'},tension_repos:{type:'number',description:'tension batterie moteur arrêté, en volts'},tension_marche:{type:'number',description:'tension batterie en recharge, moteur tournant, en volts'},commentaire_tension:{type:'string'},verifs_jour:{type:'object'},signe:{type:'boolean'}}},
-  execute:async a=>{const p={},m={};for(const k of['programme','equipage','commentaire','securite','verifs_jour','signe'])if(a[k]!=null)p[k]=a[k];
-   if(a.commentaire_ajout)p.commentaire=[(dayDoc?.commentaire||'').trim(),a.commentaire_ajout].filter(Boolean).join(' ');
+ {name:'modifier_journee',description:"Modifie des champs de la journée. verifs_jour : objet libellé → valeur ; « OK » pour fond de cale, niveau d'huile, liquide de refroidissement, filtre eau de mer et feux quand c'est vérifié.",
+  inputSchema:{type:'object',properties:{programme:{type:'string'},equipage:{type:'array',items:{type:'string'}},meteo_texte:{type:'string'},compteur_debut:{type:'number'},compteur_fin:{type:'number'},tension_repos:{type:'number',description:'tension batterie moteur arrêté, en volts'},tension_marche:{type:'number',description:'tension batterie en recharge, moteur tournant, en volts'},commentaire_tension:{type:'string'},verifs_jour:{type:'object'},signe:{type:'boolean'}}},
+  execute:async a=>{const p={},m={};for(const k of['programme','equipage','verifs_jour','signe'])if(a[k]!=null)p[k]=a[k];
    if(a.meteo_texte!=null)p.meteo_programme={texte:a.meteo_texte,recupere_le:localIso()};
    for(const k of['compteur_debut','compteur_fin','tension_repos','tension_marche','commentaire_tension'])if(a[k]!=null)m[k]=a[k];if(Object.keys(m).length)p.moteur=m;
    if('signe'in p){const v=p.signe;delete p.signe;if(!v)return 'Une journée signée ne se dé-signe pas : le skipper touche « Corriger la journée » et donne le motif.';
@@ -1381,7 +1454,7 @@ const TOOLS=[
   execute:async a=>{if(dayDoc?.ouverture_faite)return await meteoMaj(a.motif||'');await meteo();return dayDoc?.meteo_programme?.texte||$('o-meteo-st').textContent}},
  {name:'noter_decision_meteo',description:"Note la décision prise après la dernière météo reprise dans la journée.",inputSchema:{type:'object',properties:{decision:{type:'string'}},required:['decision']},
   execute:async a=>{const l=(dayDoc?.meteo_mises_a_jour||[]).map(x=>({...x}));if(!l.length)return 'aucune météo reprise aujourd’hui';l.at(-1).decision=a.decision;await saveDay({meteo_mises_a_jour:l});return 'décision notée'}},
- {name:'ajouter_escale',description:"Ajoute un PORT aux nouvelles de la journée et cherche ses infos utiles. Jamais pour un mouillage.",inputSchema:{type:'object',properties:{nom:{type:'string'}},required:['nom']},
+ {name:'chercher_port',description:"Cherche les infos utiles d'un PORT que infos_port ne connaît pas (VHF, téléphone, places, services) et les rend. Jamais pour un mouillage.",inputSchema:{type:'object',properties:{nom:{type:'string'}},required:['nom']},
   execute:async a=>escale(a.nom)},
  {name:'infos_mouillage',description:"À utiliser dès que le skipper demande des infos sur un mouillage (anse, calanque, baie). Ouvre sa fiche dans l'onglet Mouillages, avec carte et images si elles existent, et cherche les avis récents ; si le mouillage n'y est pas, crée sa fiche. Rend le contenu de la fiche.",inputSchema:{type:'object',properties:{nom:{type:'string'},id:{type:'string',description:'id dans mouillages_voisins, si le mouillage y est'}},required:['nom']},
   execute:async a=>mouInfos(a.nom,a.id)},
@@ -1489,7 +1562,7 @@ $('m-maj').onclick=async()=>{const st=$('m-maj-st'),b=$('m-maj');if(offline()||!
   if(e?.code==='rate_limited'){st.textContent='Trop de demandes, réessaie dans quelques minutes.';return}
   st.textContent='Le rafraîchissement n\u2019a pas marché. Je garde la prévision affichée.'}};
 new MutationObserver(()=>document.querySelectorAll('[data-rafr-st]').forEach(e=>e.textContent=$('m-maj-st').textContent)).observe($('m-maj-st'),{childList:true,characterData:true,subtree:true});
-document.querySelectorAll('[data-rafr]').forEach(b=>b.onclick=()=>{if($('m-maj').disabled)return;const j=day;mouSuite=()=>{if(day!==j)return;if(b.dataset.rafr==='o'){if(location.hash==='#ouverture')meteo()}else if(location.hash==='#journee')meteoMaj($('d-motif').value.trim())};$('m-maj').onclick()});
+document.querySelectorAll('[data-rafr]').forEach(b=>b.onclick=()=>{if($('m-maj').disabled)return;const j=day;mouSuite=()=>{if(day!==j)return;if(b.dataset.rafr==='o'){if(location.hash==='#ouverture')meteo()}else if(!$('v-journal').hidden)meteoMaj($('d-motif').value.trim())};$('m-maj').onclick()});
 $('m-maj').addEventListener('click',()=>{mouSuite=null});
 function mouProtection(m){if(!m)return;const el=$('m-meteo'),c=!!m.exp;$('m-date').hidden=!c;$('m-maj').parentElement.style.display=c?'':'none';$('m-prot').textContent=c?'Protection prévue':'Abri';
  if(!c){el.innerHTML=`<p style="margin:0">${esc(m.abri||'Aucune information trouvée.')}</p><p class="hint" style="margin:8px 0 0">Texte tiré des guides et des avis. La protection heure par heure n\u2019est pas calculée pour ce mouillage : regarde la météo officielle.</p>`;return}
@@ -1668,8 +1741,8 @@ setInterval(()=>{if(!$('v-mouillages').hidden&&mou.length){mouMenu();mouProtecti
 function mouEtat(){return mou.length?mouTri().map(({m,d})=>({id:m.id,nom:m.nom,milles:isFinite(d)?+d.toFixed(1):undefined,abri_24h:mouMot(m),regle:m.regle,dangers:m.dangers})):undefined}
 
 /* ---------- navigation ---------- */
-const VIEWS=['ouverture','journal','journee','mouillages','feux','memento','checklists','todo','entretien','polaire','calibration'];
-function route(){const h=location.hash.slice(1),v=VIEWS.includes(h)?h:'journal';for(const x of VIEWS)$('v-'+x).hidden=x!==v;document.body.classList.toggle('ouv',v==='ouverture');document.body.classList.toggle('mouil',v==='mouillages'||v==='feux');if(v==='polaire')renderPol();if(v==='calibration')renderCal();if(v==='mouillages')mouOuvrir();if(v==='ouverture'){renderOuv();fillOuv()}
+const VIEWS=['ouverture','journal','parcours','mouillages','feux','memento','checklists','todo','entretien','polaire','calibration'];
+function route(){const h=location.hash.slice(1).replace(/^journee$/,'journal'),v=VIEWS.includes(h)?h:'journal';for(const x of VIEWS)$('v-'+x).hidden=x!==v;document.body.classList.toggle('ouv',v==='ouverture');document.body.classList.toggle('mouil',v==='mouillages'||v==='feux'||v==='parcours');if(v==='parcours')parcOuvrir();if(v==='polaire')renderPol();if(v==='calibration')renderCal();if(v==='mouillages')mouOuvrir();if(v==='ouverture'){renderOuv();fillOuv()}
  for(const a of document.querySelectorAll('nav.tabs a'))if(a.getAttribute('href')==='#'+v){a.setAttribute('aria-current','page');a.scrollIntoView({block:'nearest',inline:'nearest'})}else a.removeAttribute('aria-current')}
 window.jdb={mouLeaf,mouFichier,mouPos}; // pour l'onglet Feux (feux.js)
 addEventListener('hashchange',route);route();
@@ -1677,10 +1750,10 @@ const allerJour=d=>{if(busy){$('jour').value=day;banner('Une recherche ou un imp
 $('jour').onchange=()=>allerJour($('jour').value);
 $('prev').onclick=()=>{const o=[...$('jour').options].map(o=>o.value);const i=o.indexOf(day);if(i<o.length-1)allerJour(o[i+1])};
 $('next').onclick=()=>{const o=[...$('jour').options].map(o=>o.value);const i=o.indexOf(day);if(i>0)allerJour(o[i-1])};
-const ro=new ResizeObserver(renderTrace);ro.observe($('trace'));
+const ro=new ResizeObserver(renderTrace);ro.observe($('trace'));new ResizeObserver(()=>renderParc()).observe($('pa-carte'));
 
 function renderAll(){renderVerrou();renderHead();renderInst();renderTrace();renderTl();renderDay();renderCl()}
-function openDay(d){banner(jdbLocal.partiel(d)?'Jour ancien : seul le résumé est sur le téléphone. Le détail est dans la page du journal, dans Claude.':'');day=d;corr=null;corrections=[];brut=null;unsubDay.forEach(u=>u());unsubDay=[];relInit=false;srv.day=null;srv.rel=[];srv.evt=[];srv.trace=null;derive();for(const i of ['o-equipage','o-programme','o-meteo','o-mdeb','o-volt0','o-volt','o-volt-com'])$(i).value='';loadPrev();releves=[];evts=[];S.day=false;renderAll();if(!editing)resetRel();if(!db)return;
+function openDay(d){banner(jdbLocal.partiel(d)?'Jour ancien : seuls le résumé et une trace allégée sont sur le téléphone. Le détail est dans la page du journal, dans Claude.':'');day=d;corr=null;corrections=[];brut=null;unsubDay.forEach(u=>u());unsubDay=[];relInit=false;srv.day=null;srv.rel=[];srv.evt=[];srv.trace=null;derive();for(const i of ['o-equipage','o-programme','o-meteo','o-mdeb','o-volt0','o-volt','o-volt-com'])$(i).value='';loadPrev();releves=[];evts=[];S.day=false;renderAll();if(!editing)resetRel();if(!db)return;
  const err=()=>{S.day=false;status()};
  unsubDay.push(db.doc(P('jours/'+d)).onSnapshot(s=>{if(d!==day)return;srv.day=s.exists?s.data():null;derive();if(!s.metadata.fromCache)S.day=true;status();renderVerrou();renderInst();renderTrace();renderTl();renderDay();renderCl();renderOuv();fillOuv();maybeOpen()},err));
  unsubDay.push(db.collection(P(`jours/${d}/releves`)).onSnapshot(s=>{if(d!==day)return;const first=!relInit;relInit=true;srv.rel=s.docs.map(x=>({...x.data(),id:x.id}));derive();renderInst();renderTrace();renderTl();if(!editing&&first&&!$('r-obs').value)resetRel()},err));
@@ -1703,9 +1776,9 @@ $('bateau').onchange=async e=>{const b=e.target.value,s=$('bateau');if(b===batea
  if(busy){s.value=bateau;banner('Une recherche ou un import est en cours : change de bateau quand c\u2019est fini.');return}
  s.disabled=true;while(pending)await new Promise(r=>setTimeout(r,100));s.disabled=false;
  if(busy){s.value=bateau;return}
- bateau=b;editT=null;try{localStorage.setItem(BK,b)}catch{}
+ bateau=b;editT=null;parc=null;parcJour=null;$('pa-r').hidden=true;$('pa-de').value='';$('pa-st').textContent='';try{localStorage.setItem(BK,b)}catch{}
  nav={};days=[];signes=new Set();srv.todo=[];srv.verifs=[];srv.essais=[];polDocs=[];polRef=null;voilTouche=false;hist=[];editing=null;step=0;ouvVue=false;S.nav=false;banner('');$('ans').hidden=true;
- for(const i of['e-txt','q','t-tache','es-nom','d-motif'])$(i).value='';$('o-sources').innerHTML='';for(const i of['o-meteo-st','d-maj-st','vdr-st','drv-st','es-st'])$(i).textContent='';drvVu=0;
+ for(const i of['e-txt','q','t-tache','d-motif'])$(i).value='';$('o-sources').innerHTML='';for(const i of['o-meteo-st','d-maj-st','vdr-st','drv-st'])$(i).textContent='';drvVu=0;
  location.hash='journal';if(db)ecouter();openDay(today());renderTodo();renderVerifs()};
 
 resetRel();renderAll();status();
@@ -1717,7 +1790,7 @@ const tmo=setTimeout(()=>{if(!S.nav)banner('Le journal ne répond pas encore : p
   if(s.metadata.fromCache&&!l.length)return;bateaux=[GINGER,...l];try{localStorage.setItem(BLK,JSON.stringify(bateaux))}catch{}renderHead()});
  mouEcouter();
  ecouter();
- openDay(day);setTimeout(flush,2000);
+ openDay(day);if(!$('v-parcours').hidden)parcOuvrir();setTimeout(flush,2000);
 })();
 addEventListener('claude:export',e=>{e.detail.setRows('#tl',[...releves].map(r=>({Heure:r.heure,Allure:r.mode,Vent:`${r.vent_dir||''} ${r.vent_kn??''}`,Mer:r.mer,Baro:r.baro,COG:r.cog,SOG:r.sog,Position:r.lat!=null?r.lat+', '+r.lon:'',Observations:r.obs})))});
 }
